@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>观月台 · 袁艺琪作品集 | Lunar Observatory</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QRCode.js for live scannable PDF QR codes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Google Fonts: Noto Serif SC, Noto Sans SC, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DEEP SPACE NIGHT-BLUE DESIGN TOKENS
+       ========================================================================== */
+    :root {
+      --font-serif: 'Noto Serif SC', 'Songti SC', Georgia, serif;
+      --font-sans: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --bg-void: #040712;
+      --bg-mid: #0a1229;
+      --glass-bg: rgba(10, 18, 41, 0.72);
+      --glass-elevated: rgba(16, 28, 58, 0.58);
+
+      --text-ivory: #f4f0e6;
+      --text-slate: #93a4c4;
+      --text-body: #cbd6eb;
+
+      --accent-gold: #e5c687;
+      --accent-gold-soft: rgba(229, 198, 135, 0.13);
+      --accent-gold-border: rgba(229, 198, 135, 0.38);
+      --accent-blue: #7ca7ff;
+      --accent-blue-soft: rgba(124, 167, 255, 0.12);
+
+      --border-subtle: rgba(244, 240, 230, 0.09);
+      --shadow-glass: 0 24px 64px -20px rgba(0, 0, 0, 0.78), 0 0 36px -14px rgba(124, 167, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--text-ivory);
+      background:
+        radial-gradient(circle at 18% 20%, rgba(56, 102, 204, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 84% 78%, rgba(229, 198, 135, 0.09) 0%, transparent 48%),
+        radial-gradient(ellipse at 50% 0%, #0a1229 0%, #060b1c 52%, #040712 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-serif-editorial { font-family: var(--font-serif); }
+    .font-mono-tech { font-family: var(--font-mono); }
+
+    /* ==========================================================================
+       2. INTERACTIVE CANVAS & GLASSMORPHIC CHROME
+       ========================================================================== */
+    #cosmos-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .glass-panel {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      box-shadow: var(--shadow-glass);
+    }
+
+    .glass-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(229, 198, 135, 0.3), rgba(124, 167, 255, 0.16) 45%, rgba(244, 240, 230, 0.04) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Four astronomical corner crosshairs */
+    .crosshair {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+    .ch-tl { top: 10px; left: 10px; border-top: 1px solid var(--accent-gold); border-left: 1px solid var(--accent-gold); }
+    .ch-tr { top: 10px; right: 10px; border-top: 1px solid var(--accent-gold); border-right: 1px solid var(--accent-gold); }
+    .ch-bl { bottom: 10px; left: 10px; border-bottom: 1px solid var(--accent-gold); border-left: 1px solid var(--accent-gold); }
+    .ch-br { bottom: 10px; right: 10px; border-bottom: 1px solid var(--accent-gold); border-right: 1px solid var(--accent-gold); }
+
+    /* ==========================================================================
+       3. TOP FLOATING NAV & BUTTONS
+       ========================================================================== */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(4, 7, 18, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(244, 240, 230, 0.07);
+    }
+
+    .nav-pill {
+      padding: 7px 14px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-slate);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+    }
+
+    .nav-pill:hover {
+      color: var(--text-ivory);
+      background: rgba(244, 240, 230, 0.05);
+    }
+
+    .nav-pill.active {
+      color: var(--accent-gold);
+      background: var(--accent-gold-soft);
+      border-color: var(--accent-gold-border);
+      box-shadow: 0 0 18px -6px rgba(229, 198, 135, 0.45);
+    }
+
+    .gold-cta {
+      background: linear-gradient(135deg, #e5c687 0%, #cfa45d 100%);
+      color: #040712;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 9999px;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 24px -4px rgba(229, 198, 135, 0.55);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .gold-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px -2px rgba(229, 198, 135, 0.75);
+    }
+
+    .gold-highlight {
+      color: var(--accent-gold);
+      text-shadow: 0 0 24px rgba(229, 198, 135, 0.36);
+      position: relative;
+      display: inline-block;
+    }
+    .gold-highlight::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: -2px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+      opacity: 0.75;
+    }
+
+    /* ==========================================================================
+       4. LEFT ORBITAL SELECTOR & MOON ANIMATIONS
+       ========================================================================== */
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .moon-node {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      text-align: left;
+      background: rgba(10, 18, 41, 0.58);
+      border: 1px solid rgba(244, 240, 230, 0.08);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .moon-node:hover {
+      border-color: rgba(229, 198, 135, 0.32);
+      background: rgba(16, 28, 58, 0.72);
+      transform: translateX(5px);
+    }
+
+    .moon-node.active {
+      background: rgba(18, 31, 64, 0.86);
+      border-color: rgba(229, 198, 135, 0.5);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.75), 0 0 26px -8px rgba(229, 198, 135, 0.32);
+      transform: translateX(7px);
+    }
+
+    .moon-orb {
+      flex-shrink: 0;
+      animation: floatOrb 5s ease-in-out infinite;
+      transition: filter 0.35s ease, transform 0.35s ease;
+    }
+
+    .moon-node:hover .moon-orb {
+      filter: drop-shadow(0 0 12px rgba(229, 198, 135, 0.42));
+    }
+
+    .moon-node.active .moon-orb {
+      transform: scale(1.08);
+      filter: drop-shadow(0 0 18px rgba(229, 198, 135, 0.55));
+    }
+
+    .reticle-ring {
+      transform-origin: 36px 36px;
+      opacity: 0.25;
+      transition: opacity 0.35s ease;
+    }
+
+    .moon-node.active .reticle-ring {
+      opacity: 0.95;
+      animation: spinSlow 28s linear infinite;
+    }
+
+    /* ==========================================================================
+       5. RIGHT OBSERVATION DECK, ECLIPSE SWEEP & MICRO-INTERACTIONS
+       ========================================================================== */
+    .eclipse-sweep {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(229, 198, 135, 0.22), transparent 65%);
+      z-index: 2;
+    }
+
+    .eclipse-sweep.animating {
+      animation: eclipseFlash 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes eclipseFlash {
+      0% { opacity: 0; transform: scale(0.95); }
+      35% { opacity: 1; transform: scale(1.02); }
+      100% { opacity: 0; transform: scale(1.06); }
+    }
+
+    .stagger-in {
+      animation: fadeSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .stagger-1 { animation-delay: 0.03s; }
+    .stagger-2 { animation-delay: 0.09s; }
+    .stagger-3 { animation-delay: 0.15s; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Segmented Toggle */
+    .seg-track {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(4, 7, 18, 0.7);
+      border: 1px solid rgba(244, 240, 230, 0.1);
+    }
+
+    .seg-slider {
+      position: absolute;
+      top: 4px; bottom: 4px; left: 4px;
+      width: calc(50% - 4px);
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(229, 198, 135, 0.2), rgba(124, 167, 255, 0.12));
+      border: 1px solid rgba(229, 198, 135, 0.42);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .seg-track[data-side="dark"] .seg-slider {
+      transform: translateX(100%);
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-slate);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: color 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .seg-btn.active { color: var(--accent-gold); }
+
+    /* Micro-widget pills & bars */
+    .mini-pill {
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--text-slate);
+      background: rgba(4, 7, 18, 0.55);
+      border: 1px solid rgba(244, 240, 230, 0.09);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mini-pill:hover { color: var(--text-ivory); border-color: rgba(229, 198, 135, 0.3); }
+    .mini-pill.active {
+      color: var(--accent-gold);
+      background: var(--accent-gold-soft);
+      border-color: var(--accent-gold-border);
+    }
+
+    .word-mark {
+      background: rgba(229, 198, 135, 0.2);
+      color: #fde9be;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border-bottom: 1.5px solid var(--accent-gold);
+      font-weight: 600;
+    }
+
+    .score-bar-fill {
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pipe-step {
+      transition: all 0.35s ease;
+      opacity: 0.45;
+      border: 1px solid rgba(244, 240, 230, 0.08);
+    }
+    .pipe-step.lit {
+      opacity: 1;
+      border-color: rgba(229, 198, 135, 0.5);
+      background: rgba(229, 198, 135, 0.14);
+      color: #fde9be;
+      box-shadow: 0 0 14px -4px rgba(229, 198, 135, 0.45);
+    }
+
+    /* ==========================================================================
+       6. PDF EXPORT STUDIO (DUAL MODE: 1-PAGE & 3-PAGE CLICKABLE A4)
+       ========================================================================== */
+    .pdf-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 64px;
+    }
+
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      max-width: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 11mm 13mm;
+      overflow: hidden;
+      margin-bottom: 24px;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* PDF Color Theme: Deep Space */
+    .pdf-theme-dark .a4-page {
+      background:
+        radial-gradient(circle at 14% 14%, rgba(56, 102, 204, 0.16) 0%, transparent 44%),
+        radial-gradient(circle at 86% 84%, rgba(229, 198, 135, 0.1) 0%, transparent 46%),
+        linear-gradient(160deg, #050a18 0%, #0b142c 55%, #070d1e 100%);
+      color: #f4f0e6;
+      border: 1px solid rgba(229, 198, 135, 0.28);
+      box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.8);
+      --p-card: rgba(15, 25, 50, 0.74);
+      --p-sub: rgba(7, 13, 28, 0.7);
+      --p-border: rgba(244, 240, 230, 0.13);
+      --p-gold: #e5c687;
+      --p-blue: #7ca7ff;
+      --p-muted: #93a4c4;
+      --p-body: #d3dced;
+      --p-bad-bg: rgba(239, 68, 68, 0.16);
+      --p-bad-txt: #fca5a5;
+      --p-good-bg: rgba(16, 185, 129, 0.16);
+      --p-good-txt: #6ee7b7;
+      --p-hi-bg: rgba(229, 198, 135, 0.22);
+      --p-hi-txt: #fde8b8;
+    }
+
+    /* PDF Color Theme: Archival Paper */
+    .pdf-theme-paper .a4-page {
+      background-color: #f6f1e6;
+      background-image: radial-gradient(rgba(30, 52, 88, 0.08) 1px, transparent 1px);
+      background-size: 16px 16px;
+      color: #1c2432;
+      border: 1px solid rgba(30, 52, 88, 0.24);
+      box-shadow: 0 22px 54px -18px rgba(0, 0, 0, 0.45);
+      --p-card: rgba(252, 249, 242, 0.94);
+      --p-sub: rgba(238, 231, 216, 0.68);
+      --p-border: rgba(30, 52, 88, 0.18);
+      --p-gold: #9a4d2c;
+      --p-blue: #233d66;
+      --p-muted: #5a6578;
+      --p-body: #2d3646;
+      --p-bad-bg: rgba(154, 77, 44, 0.14);
+      --p-bad-txt: #9a4d2c;
+      --p-good-bg: rgba(35, 61, 102, 0.13);
+      --p-good-txt: #233d66;
+      --p-hi-bg: rgba(154, 77, 44, 0.16);
+      --p-hi-txt: #7b3618;
+    }
+
+    .qr-box {
+      width: 68px;
+      height: 68px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+    .qr-box.empty {
+      background: transparent;
+      border: 1px dashed var(--p-border);
+      color: var(--p-muted);
+      font-size: 8.5px;
+      text-align: center;
+      line-height: 1.3;
+      padding: 6px;
+    }
+    .qr-box img, .qr-box canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    @media (max-width: 820px) {
+      .a4-page {
+        width: 100%;
+        height: auto;
+        padding: 18px 16px;
+      }
+    }
+
+    /* Strict Print CSS */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print, #cosmos-canvas, #view-web {
+        display: none !important;
+      }
+      #view-pdf {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .pdf-stage {
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+      }
+      .a4-page {
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        max-height: 297mm !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 11mm 13mm !important;
+        overflow: hidden !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      .a4-page:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Interactive Multi-Layer Starfield + Mouse Parallax + Constellation Threads -->
+  <canvas id="cosmos-canvas"></canvas>
+
+  <!-- ========================================================================
+       TOP FLOATING NAV BAR (HIDDEN ON PRINT)
+       ======================================================================== -->
+  <nav class="top-nav no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--accent-gold); box-shadow: 0 0 10px var(--accent-gold);"></span>
+        <span class="font-mono-tech text-[11.5px] sm:text-xs tracking-[0.14em] truncate" style="color: var(--text-ivory);">
+          LUNAR OBSERVATORY <span style="color: var(--text-slate);">·</span> 袁艺琪
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="nav-web" class="nav-pill active" onclick="switchMode('web')">
+          <span>🌌</span>
+          <span>交互观月台</span>
+        </button>
+        <button id="nav-pdf" class="nav-pill" onclick="switchMode('pdf')">
+          <span>📄</span>
+          <span>PDF 导出工作台</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       VIEW 1: INTERACTIVE OBSERVATORY (DEFAULT WEB MODE)
+       ======================================================================== -->
+  <main id="view-web" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-7 pb-12">
+    <!-- Hero Header -->
+    <section class="text-center max-w-3xl mx-auto mb-8">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full mb-3 font-mono-tech text-[10.5px] tracking-[0.18em] uppercase"
+           style="background: rgba(124, 167, 255, 0.08); border: 1px solid rgba(124, 167, 255, 0.25); color: var(--accent-blue);">
+        <span>LUNAR OBSERVATORY · FOR MOONSHOT AI FRONTIER</span>
+      </div>
+
+      <h1 class="font-serif-editorial text-xl sm:text-2xl md:text-[27px] font-medium leading-[1.7] tracking-wide mb-2.5"
+          style="color: var(--text-ivory);">
+        时代每天都在改写刻度，惊叹于这场奔涌，却不愿只做岸边的旁观者。<br class="hidden sm:inline" />
+        我写下这些观月手记，因为<span class="gold-highlight">不止想观月，更想登月</span>。
+      </h1>
+
+      <p class="text-xs sm:text-[13px] tracking-wide" style="color: var(--text-slate);">
+        袁艺琪 · 天津大学汉语言文学（2027届） · 3个独立AI落地作品
+      </p>
+    </section>
+
+    <!-- Main 2-Column Interactive Stage -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- LEFT COLUMN: Orbital Moon Phase Selector -->
+      <aside class="lg:col-span-5 xl:col-span-4 relative">
+        <div class="flex items-center justify-between px-1 mb-2.5">
+          <span class="font-mono-tech text-[10.5px] uppercase tracking-[0.14em]" style="color: var(--text-slate);">
+            ✦ 点击月相切换观测目标
+          </span>
+          <span id="orbit-coord-readout" class="font-mono-tech text-[10.5px]" style="color: var(--accent-gold);">
+            RA 01 · FULL MOON
+          </span>
+        </div>
+
+        <!-- Orbital Calibration Progress Bar -->
+        <div class="mb-3.5 px-1">
+          <div class="h-1 rounded-full overflow-hidden" style="background: rgba(244, 240, 230, 0.08);">
+            <div id="orbit-progress-bar" class="h-full rounded-full transition-all duration-500 ease-out"
+                 style="width: 33.33%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-gold));"></div>
+          </div>
+        </div>
+
+        <!-- Curved Astronomical Orbit Arc SVG behind selector -->
+        <div class="relative">
+          <svg class="hidden lg:block absolute -left-4 top-2 bottom-2 w-8 h-[92%] pointer-events-none opacity-45" viewBox="0 0 32 300" fill="none" preserveAspectRatio="none">
+            <path d="M 28 10 Q 4 150 28 290" stroke="url(#orbitArcGrad)" stroke-width="1.2" stroke-dasharray="3 5" />
+            <defs>
+              <linearGradient id="orbitArcGrad" x1="0" y1="0" x2="0" y2="300" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#e5c687" />
+                <stop offset="50%" stop-color="#7ca7ff" />
+                <stop offset="100%" stop-color="#e5c687" />
+              </linearGradient>
+            </defs>
+          </svg>
+
+          <div id="moon-selector-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: Glassmorphic Observation Deck -->
+      <article class="lg:col-span-7 xl:col-span-8">
+        <div id="obs-deck" class="glass-panel p-5 sm:p-7 min-h-[520px] flex flex-col justify-between overflow-hidden">
+          <span class="crosshair ch-tl"></span>
+          <span class="crosshair ch-tr"></span>
+          <span class="crosshair ch-bl"></span>
+          <span class="crosshair ch-br"></span>
+          <div id="eclipse-sweep" class="eclipse-sweep"></div>
+
+          <div id="obs-deck-content" class="relative z-10 flex-1 flex flex-col justify-between">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Footer Telemetry Strip -->
+    <footer class="mt-8 glass-panel px-5 py-3.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs">
+      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <span class="font-serif-editorial font-semibold text-sm" style="color: var(--text-ivory);">袁艺琪</span>
+        <span style="color: var(--text-slate);">·</span>
+        <span class="font-mono-tech text-[11.5px]" style="color: var(--accent-gold);">yuanyiqi0422@163.com</span>
+        <span style="color: var(--text-slate);">·</span>
+        <span style="color: var(--text-body);">天津大学汉语言文学</span>
+      </div>
+      <div class="font-mono-tech text-[11px] flex items-center gap-2" style="color: var(--text-slate);">
+        <span class="px-1.5 py-0.5 rounded" style="background: rgba(244,240,230,0.06); border: 1px solid var(--border-subtle);">← / →</span>
+        <span>切换月相</span>
+        <span>·</span>
+        <span class="px-1.5 py-0.5 rounded" style="background: rgba(244,240,230,0.06); border: 1px solid var(--border-subtle);">Space</span>
+        <span>翻转亮/暗面</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ========================================================================
+       VIEW 2: PDF EXPORT STUDIO (DUAL-MODE 1-PAGE / 3-PAGE CLICKABLE A4)
+       ======================================================================== -->
+  <section id="view-pdf" class="hidden relative z-10 pdf-stage pdf-theme-dark">
+    <!-- Control Toolbar (Hidden on Print) -->
+    <div class="no-print w-full max-w-[210mm] glass-panel p-4 mb-6 space-y-3.5">
+      <!-- Row 1: Layout Mode + Color Theme + Export Button -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btn-pdf-m1" class="nav-pill active" onclick="setPdfLayout('1page')">
+            <span>📄</span>
+            <span>模式 A：1页 A4 精华总图</span>
+          </button>
+          <button id="btn-pdf-m3" class="nav-pill" onclick="setPdfLayout('3page')">
+            <span>✨</span>
+            <span>模式 B：3页可点击跳转手记（PDF内点月亮切页）</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-pdf-dark" class="mini-pill active" onclick="setPdfTheme('dark')">🌌 深空典藏版</button>
+          <button id="btn-pdf-paper" class="mini-pill" onclick="setPdfTheme('paper')">📜 米白纸墨版</button>
+          <button onclick="window.print()" class="gold-cta">
+            <span>🖨️</span>
+            <span>导出高清 PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: GitHub Pages URL Input + Live QR Status -->
+      <div class="flex flex-wrap items-center gap-2.5 pt-3" style="border-top: 1px solid rgba(244,240,230,0.08);">
+        <label for="github-url-input" class="font-mono-tech text-[11px] shrink-0" style="color: var(--accent-gold);">
+          🔗 填入你的 GitHub Pages 上线网址（自动生成PDF二维码与可点击入口）：
+        </label>
+        <input id="github-url-input" type="url"
+               placeholder="https://你的用户名.github.io/moon-observatory/"
+               oninput="updatePortalUrl(this.value)"
+               class="flex-1 min-w-[240px] px-3 py-1.5 rounded-lg text-xs font-mono-tech outline-none"
+               style="background: rgba(4, 7, 18, 0.72); border: 1px solid rgba(229, 198, 135, 0.35); color: var(--text-ivory);" />
+      </div>
+
+      <div class="text-[11px] flex items-center gap-2" style="color: var(--text-slate);">
+        <span>💡</span>
+        <span>打印设置请勾选<strong style="color: var(--text-ivory);">「背景图形」</strong>，边距选<strong style="color: var(--text-ivory);">「无」</strong>，即可完美保留背景色、二维码及所有点击跳转链接。</span>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         MODE A: 1-PAGE A4 EXECUTIVE SUMMARY
+         ====================================================================== -->
+    <div id="pdf-mode-1">
+      <div class="a4-page">
+        <!-- Header -->
+        <div>
+          <div class="flex items-start justify-between gap-4 pb-3" style="border-bottom: 1px solid var(--p-border);">
+            <div class="flex-1 min-w-0">
+              <div class="font-mono-tech text-[9.5px] tracking-[0.16em] uppercase mb-1" style="color: var(--p-gold);">
+                LUNAR OBSERVATORY · 观月手记 ｜ 申请岗位：月之暗面 Frontier 大模型生态运营实习生
+              </div>
+              <h2 class="font-serif-editorial text-[21px] font-semibold mb-1">
+                袁艺琪 <span class="font-sans text-[11.5px] font-normal ml-1.5" style="color: var(--p-muted);">天津大学 · 汉语言文学（2027届）｜GPA 3.74/4.0｜雅思 7.0（阅读 9.0）</span>
+              </h2>
+              <div class="font-mono-tech text-[10px]" style="color: var(--p-muted);">
+                TEL: 19870872172 &nbsp;·&nbsp; EMAIL: yuanyiqi0422@163.com &nbsp;·&nbsp; 3个独立 AI 落地作品
+              </div>
+            </div>
+
+            <!-- Live Web Observatory QR & Link -->
+            <div class="shrink-0 flex items-center gap-2.5 p-2 rounded-lg" style="background: var(--p-card); border: 1px solid var(--p-border);">
+              <div id="qr-m1" class="qr-box empty">待填入网址<br/>自动生成<br/>二维码</div>
+              <div class="w-[142px]">
+                <div class="font-mono-tech text-[9px] uppercase tracking-wider mb-0.5" style="color: var(--p-gold);">✦ 在线交互观月台</div>
+                <a class="js-portal-link block font-mono-tech text-[9.5px] truncate mb-1" href="https://annakareninaof17.pages.dev/" target="_blank" style="color: var(--p-blue); text-decoration: underline;">
+                  [填入 GitHub Pages 链接]
+                </a>
+                <div class="text-[8.8px] leading-snug" style="color: var(--p-muted);">扫码或点击体验动态星海、月相交互与错例实验室</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Epigraph -->
+          <div class="my-2.5 px-3.5 py-2 rounded-lg" style="background: var(--p-card); border-left: 2.5px solid var(--p-gold);">
+            <p class="font-serif-editorial text-[12px] leading-relaxed">
+              “时代每天都在改写刻度，惊叹于这场奔涌，却不愿只做岸边的旁观者。我写下这些观月手记，因为<strong style="color: var(--p-gold);">不止想观月，更想登月</strong>。”
+            </p>
+          </div>
+
+          <!-- Full Moon Deep Dive -->
+          <div class="p-3.5 rounded-xl mb-3" style="background: var(--p-card); border: 1px solid var(--p-border);">
+            <div class="flex items-center justify-between gap-2 pb-2 mb-2.5" style="border-bottom: 1px dashed var(--p-border);">
+              <div>
+                <div class="font-mono-tech text-[9px] uppercase tracking-wider" style="color: var(--p-gold);">🌕 FULL MOON · 核心代表作</div>
+                <h3 class="font-serif-editorial text-[15.5px] font-semibold">
+                  《安娜·卡列尼娜》AI 文学导读
+                  <span class="font-sans text-[10.5px] font-normal ml-1.5" style="color: var(--p-muted);">RAG 导读 + 7角色对话 · 20+轮调优 · 防剧透与去AI味</span>
+                </h3>
+              </div>
+              <a href="https://annakareninaof17.pages.dev/" target="_blank" class="font-mono-tech text-[9.5px] px-2.5 py-1 rounded-full shrink-0"
+                 style="background: var(--p-sub); color: var(--p-gold); border: 1px solid var(--p-border); text-decoration: none;">
+                在线体验 ↗
+              </a>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3.5 text-[10.8px] leading-[1.6] mb-2.5">
+              <div>
+                <div class="font-semibold mb-1" style="color: var(--p-gold);">☀️ 月之亮面 · 起心动念与 30 秒体验</div>
+                <p style="color: var(--p-body);">
+                  读《安娜》时常被人物极端矛盾的心理绊住。微信读书「问 AI」能给出四平八稳的百科解答，但我更想直接问问安娜与列文他们自己：“那一刻，你到底为什么这么选？”推荐直奔<strong>「7角色对话」</strong>，以克制审美的界面承载真实交谈。
+                </p>
+              </div>
+              <div class="pl-3" style="border-left: 1px dashed var(--p-border);">
+                <div class="font-semibold mb-1" style="color: var(--p-gold);">🌑 月之暗面 · 真实踩坑与死磕</div>
+                <p style="color: var(--p-body);">
+                  一边与工程落地死磕——反复排查 API 接入报错与接口稳定性、精修前端视觉；一边与“AI 味”死磕——历经 20+ 轮 Prompt 与策略调优、结合 RAG 导读与防剧透边界，剥掉套话，把回复拉回贴近人物性格的日常口吻。
+                </p>
+              </div>
+            </div>
+
+            <!-- Contrast Bubble -->
+            <div class="grid grid-cols-2 gap-2.5 pt-2" style="border-top: 1px dashed var(--p-border);">
+              <div class="p-2 rounded-lg text-[10px] leading-relaxed" style="background: var(--p-sub); border: 1px solid var(--p-border);">
+                <div class="font-mono-tech text-[9px] mb-0.5" style="color: var(--p-bad-txt);">✕ 通用百科式回答</div>
+                <div style="color: var(--p-muted);">“安娜的悲剧源于19世纪俄国贵族社会的虚伪与束缚，其选择具有深刻的社会批判意义……”</div>
+              </div>
+              <div class="p-2 rounded-lg text-[10px] leading-relaxed" style="background: var(--p-sub); border: 1px solid var(--p-gold);">
+                <div class="font-mono-tech text-[9px] mb-0.5" style="color: var(--p-good-txt);">✓ 安娜本人对话口吻（设计理念）</div>
+                <div style="color: var(--p-body);">“后悔？在彼得堡那间冰冷的客厅里，我连呼吸都是假的。明知是悬崖，我也想先活过这一刻。”</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Companion Moons -->
+          <div class="grid grid-cols-2 gap-3">
+            <!-- Half Moon -->
+            <div class="p-3 rounded-xl" style="background: var(--p-card); border: 1px solid var(--p-border);">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono-tech text-[9px] uppercase" style="color: var(--p-gold);">🌗 HALF MOON · 理性刻度</span>
+                <a href="https://dieci-sentiment-demo.streamlit.app/" target="_blank" class="font-mono-tech text-[9px]" style="color: var(--p-blue); text-decoration: none;">Streamlit ↗</a>
+              </div>
+              <h3 class="font-serif-editorial text-[13.5px] font-semibold mb-1">汉语重叠词情感评测台</h3>
+              <p class="text-[10.3px] leading-[1.55] mb-2" style="color: var(--p-body);">
+                清洗 14,987 条社媒语料，盲审沉淀 1,486 条金标准（EM 97.11%），用 Streamlit 可视化 43 条人机分歧——模型极易被表面褒贬词义欺骗：
+              </p>
+              <div class="space-y-1.5 text-[9.6px]">
+                <div class="p-1.5 rounded" style="background: var(--p-sub); border: 1px solid var(--p-border);">
+                  <div><strong style="color: var(--p-gold);">Case A</strong> 「<span style="background:var(--p-hi-bg);color:var(--p-hi-txt);padding:0 3px;border-radius:2px;">冷冰冰</span>的粉色人民币变成了暖乎乎的粉色美乐蒂，好萌吧」</div>
+                  <div class="font-mono-tech text-[9px] mt-0.5"><span style="color:var(--p-bad-txt);">模型 2分</span> → <span style="color:var(--p-good-txt);">金标 4分(玩梗反语)</span></div>
+                </div>
+                <div class="p-1.5 rounded" style="background: var(--p-sub); border: 1px solid var(--p-border);">
+                  <div><strong style="color: var(--p-gold);">Case C</strong> 「倒贴 <span style="background:var(--p-hi-bg);color:var(--p-hi-txt);padding:0 3px;border-radius:2px;">高高兴兴</span>送自己沉入斩杀线」</div>
+                  <div class="font-mono-tech text-[9px] mt-0.5"><span style="color:var(--p-bad-txt);">模型 4分</span> → <span style="color:var(--p-good-txt);">金标 2分(褒词反用)</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Crescent Moon -->
+            <div class="p-3 rounded-xl flex flex-col justify-between" style="background: var(--p-card); border: 1px solid var(--p-border);">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-mono-tech text-[9px] uppercase" style="color: var(--p-gold);">🌒 CRESCENT · 范式探索</span>
+                  <a href="https://2711editor.pages.dev/" target="_blank" class="font-mono-tech text-[9px]" style="color: var(--p-blue); text-decoration: none;">在线 Demo ↗</a>
+                </div>
+                <h3 class="font-serif-editorial text-[13.5px] font-semibold mb-1">AI 互动阅读生成工具</h3>
+                <p class="text-[10.3px] leading-[1.58] mb-2" style="color: var(--p-body);">
+                  把心里珍视的文字以另一种形态重新体验——在遗憾与后悔的节点改写选择，探索结局流向。
+                </p>
+                <div class="p-2 rounded-lg text-[9.8px] space-y-1" style="background: var(--p-sub); border: 1px solid var(--p-border);">
+                  <div class="font-mono-tech text-[9px] font-semibold" style="color: var(--p-gold);">🌑 暗面破局：两段式压缩提速工作流</div>
+                  <div style="color: var(--p-muted);">• <strong>断点：</strong>跟测 1 周发现长文本直出耗时过长，用户易流失</div>
+                  <div style="color: var(--p-body);">• <strong>解法：</strong>先对全篇做<strong>高密度信息压缩</strong> → 再基于压缩骨架生成情节、分支、场景、对话与结局</div>
+                </div>
+              </div>
+              <div class="font-serif-editorial italic text-[10px] pt-1.5 mt-1.5" style="border-top: 1px dashed var(--p-border); color: var(--p-gold);">
+                “显著提速的同时，依然守住故事的连贯性与情绪张力。”
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="pt-2 flex flex-wrap items-center justify-between gap-2 text-[9.5px]" style="border-top: 1px solid var(--p-border); color: var(--p-muted);">
+          <div>人文语境敏感度 × AI Coding 独立落地 × 万级语料评测闭环</div>
+          <div class="flex gap-3 font-mono-tech">
+            <a href="https://annakareninaof17.pages.dev/" target="_blank" style="color: var(--p-blue); text-decoration: none;">annakareninaof17.pages.dev ↗</a>
+            <a href="https://dieci-sentiment-demo.streamlit.app/" target="_blank" style="color: var(--p-blue); text-decoration: none;">dieci-sentiment-demo.streamlit.app ↗</a>
+            <a href="https://2711editor.pages.dev/" target="_blank" style="color: var(--p-blue); text-decoration: none;">2711editor.pages.dev ↗</a>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         MODE B: 3-PAGE CLICKABLE A4 JOURNAL (INTERNAL ANCHOR JUMPS!)
+         ====================================================================== -->
+    <div id="pdf-mode-3" class="hidden">
+      <!-- PAGE 1: COVER & CLICKABLE MOON MAP -->
+      <div id="pdf-p1" class="a4-page">
+        <div>
+          <div class="flex items-center justify-between pb-3 mb-6" style="border-bottom: 1px solid var(--p-border);">
+            <span class="font-mono-tech text-[10px] tracking-[0.18em] uppercase" style="color: var(--p-gold);">
+              PAGE 01 / 03 · LUNAR OBSERVATORY COVER
+            </span>
+            <span class="font-mono-tech text-[10px]" style="color: var(--p-muted);">
+              FOR MOONSHOT AI FRONTIER
+            </span>
+          </div>
+
+          <div class="text-center max-w-xl mx-auto mb-8">
+            <div class="font-mono-tech text-[10px] tracking-[0.2em] uppercase mb-3" style="color: var(--p-blue);">
+              观月手记 · 作品集星图总览
+            </div>
+            <h2 class="font-serif-editorial text-[26px] font-semibold leading-[1.6] mb-4">
+              时代每天都在改写刻度，惊叹于这场奔涌，<br/>却不愿只做岸边的旁观者。<br/>
+              我写下这些观月手记，因为<span style="color: var(--p-gold);">不止想观月，更想登月</span>。
+            </h2>
+            <p class="text-xs" style="color: var(--p-muted);">
+              袁艺琪 · 天津大学汉语言文学（2027届） · GPA 3.74/4.0 · 雅思 7.0（阅读 9.0）
+            </p>
+          </div>
+
+          <!-- Clickable Moon Map Cue -->
+          <div class="text-center mb-4">
+            <span class="inline-block px-3.5 py-1 rounded-full font-mono-tech text-[10.5px]"
+                  style="background: var(--p-card); border: 1px solid var(--p-gold); color: var(--p-gold);">
+              ✦ 点击下方任意月相，即可在 PDF 内直接跳转至对应观测手记 ↗
+            </span>
+          </div>
+
+          <!-- 3 Clickable Moon Anchor Cards -->
+          <div class="space-y-4 mb-8">
+            <a href="#pdf-p2" class="flex items-center justify-between gap-4 p-5 rounded-2xl transition-transform"
+               style="background: var(--p-card); border: 1px solid var(--p-gold); text-decoration: none; color: inherit;">
+              <div class="flex items-center gap-4">
+                <div class="text-4xl">🌕</div>
+                <div>
+                  <div class="font-mono-tech text-[10px] uppercase tracking-wider mb-0.5" style="color: var(--p-gold);">FULL MOON · 核心代表作 · JUMP TO PAGE 02</div>
+                  <div class="font-serif-editorial text-lg font-semibold mb-1">《安娜·卡列尼娜》AI 文学导读</div>
+                  <div class="text-xs" style="color: var(--p-muted);">打破百科式伴读，用 RAG 导读 + 7角色深度对话与 20+ 轮去 AI 味调优走进人物内心</div>
+                </div>
+              </div>
+              <span class="font-mono-tech text-xs px-3 py-1.5 rounded-full shrink-0" style="background: var(--p-sub); color: var(--p-gold); border: 1px solid var(--p-border);">
+                点击阅读 P2 ↗
+              </span>
+            </a>
+
+            <a href="#pdf-p3-half" class="flex items-center justify-between gap-4 p-5 rounded-2xl"
+               style="background: var(--p-card); border: 1px solid var(--p-border); text-decoration: none; color: inherit;">
+              <div class="flex items-center gap-4">
+                <div class="text-4xl">🌗</div>
+                <div>
+                  <div class="font-mono-tech text-[10px] uppercase tracking-wider mb-0.5" style="color: var(--p-blue);">HALF MOON · 理性刻度 · JUMP TO PAGE 03</div>
+                  <div class="font-serif-editorial text-lg font-semibold mb-1">汉语重叠词情感评测台</div>
+                  <div class="text-xs" style="color: var(--p-muted);">14,987 条社媒语料清洗 · 1,486 条金标准（EM 97.11%）· 语用反讽错例 Streamlit 展台</div>
+                </div>
+              </div>
+              <span class="font-mono-tech text-xs px-3 py-1.5 rounded-full shrink-0" style="background: var(--p-sub); color: var(--p-blue); border: 1px solid var(--p-border);">
+                点击阅读 P3 ↗
+              </span>
+            </a>
+
+            <a href="#pdf-p3-crescent" class="flex items-center justify-between gap-4 p-5 rounded-2xl"
+               style="background: var(--p-card); border: 1px solid var(--p-border); text-decoration: none; color: inherit;">
+              <div class="flex items-center gap-4">
+                <div class="text-4xl">🌒</div>
+                <div>
+                  <div class="font-mono-tech text-[10px] uppercase tracking-wider mb-0.5" style="color: var(--p-blue);">CRESCENT · 范式探索 · JUMP TO PAGE 03</div>
+                  <div class="font-serif-editorial text-lg font-semibold mb-1">AI 互动阅读生成工具</div>
+                  <div class="text-xs" style="color: var(--p-muted);">在遗憾处改写选择；用「全篇高密度压缩 → 骨架驱动生成」破局响应时延断点</div>
+                </div>
+              </div>
+              <span class="font-mono-tech text-xs px-3 py-1.5 rounded-full shrink-0" style="background: var(--p-sub); color: var(--p-blue); border: 1px solid var(--p-border);">
+                点击阅读 P3 ↗
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Bottom Live Interactive Web Portal Card -->
+        <div class="p-4 rounded-xl flex items-center justify-between gap-4" style="background: var(--p-card); border: 1px solid var(--p-border);">
+          <div>
+            <div class="font-mono-tech text-[10px] uppercase tracking-wider mb-1" style="color: var(--p-gold);">✦ 在线交互观月台（完整动态星空与微交互版）</div>
+            <a class="js-portal-link block font-mono-tech text-xs mb-1" href="https://annakareninaof17.pages.dev/" target="_blank" style="color: var(--p-blue); text-decoration: underline;">
+              [填入 GitHub Pages 链接后此处自动更新]
+            </a>
+            <div class="text-[10.5px]" style="color: var(--p-muted);">联系袁艺琪：19870872172 · yuanyiqi0422@163.com</div>
+          </div>
+          <div id="qr-m3" class="qr-box empty">待填入网址<br/>自动生成<br/>二维码</div>
+        </div>
+      </div>
+
+      <!-- PAGE 2: FULL MOON DEEP DIVE -->
+      <div id="pdf-p2" class="a4-page">
+        <div>
+          <div class="flex items-center justify-between pb-3 mb-5" style="border-bottom: 1px solid var(--p-border);">
+            <span class="font-mono-tech text-[10px] tracking-[0.16em] uppercase" style="color: var(--p-gold);">
+              PAGE 02 / 03 · 🌕 FULL MOON DEEP DIVE
+            </span>
+            <a href="#pdf-p1" class="font-mono-tech text-[10.5px] px-3 py-1 rounded-full"
+               style="background: var(--p-card); color: var(--p-gold); border: 1px solid var(--p-border); text-decoration: none;">
+              ↩ 返回第 1 页月相总览
+            </a>
+          </div>
+
+          <div class="flex items-start justify-between gap-4 mb-5">
+            <div>
+              <h2 class="font-serif-editorial text-2xl font-semibold mb-1.5">《安娜·卡列尼娜》AI 文学导读</h2>
+              <p class="text-xs" style="color: var(--p-muted);">拒绝四平八稳的“百科式伴读”，推开那扇门，直接向人物本身发问。</p>
+            </div>
+            <a href="https://annakareninaof17.pages.dev/" target="_blank" class="font-mono-tech text-xs px-3.5 py-1.5 rounded-full shrink-0"
+               style="background: var(--p-card); color: var(--p-gold); border: 1px solid var(--p-gold); text-decoration: none;">
+              直达在线 Demo ↗
+            </a>
+          </div>
+
+          <!-- Bright Side -->
+          <div class="p-5 rounded-xl mb-4" style="background: var(--p-card); border: 1px solid var(--p-border);">
+            <div class="font-mono-tech text-xs font-semibold mb-2.5" style="color: var(--p-gold);">☀️ 月之亮面 · 体验与起心动念</div>
+            <div class="space-y-3 text-xs leading-[1.8]" style="color: var(--p-body);">
+              <p><strong>为什么做：</strong>读《安娜》时，常被人物极端而矛盾的心理绊住。微信读书的「问 AI」能给出四平八稳的百科解答，但我更想直接问问安娜与列文他们自己——“那一刻，你到底为什么这么选？”</p>
+              <p><strong>30 秒推荐体验：</strong>直奔<strong>「7角色对话」</strong>模块。不靠居高临下的导读腔，而是坐下来和角色真实交谈；同时投入大量精力打磨前端视觉与氛围，因为文学的沉浸感离不开审美。</p>
+            </div>
+          </div>
+
+          <!-- Dark Side -->
+          <div class="p-5 rounded-xl mb-4" style="background: var(--p-card); border: 1px solid var(--p-border);">
+            <div class="font-mono-tech text-xs font-semibold mb-2.5" style="color: var(--p-blue);">🌑 月之暗面 · 真实踩坑与死磕</div>
+            <div class="space-y-3 text-xs leading-[1.8]" style="color: var(--p-body);">
+              <p><strong>工程与审美双重死磕：</strong>反复排查 API 接入报错与接口稳定性，精修前端视觉与排版细节，不让粗糙的工程毛刺打断文学沉浸。</p>
+              <p><strong>向“AI 味”宣战：</strong>大模型天生爱端着架子说云里雾里的套话。历经 20+ 轮 Prompt 与策略调优、结合 RAG 导读与防剧透边界，把回复一点点拉回贴近人物性格的日常口吻。</p>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-3.5 font-mono-tech text-[10px]">
+              <span class="px-2.5 py-1 rounded" style="background: var(--p-sub); color: var(--p-gold); border: 1px solid var(--p-border);">RAG 导读 + 7角色对话</span>
+              <span class="px-2.5 py-1 rounded" style="background: var(--p-sub); color: var(--p-gold); border: 1px solid var(--p-border);">20+ 轮调优</span>
+              <span class="px-2.5 py-1 rounded" style="background: var(--p-sub); color: var(--p-gold); border: 1px solid var(--p-border);">防剧透与去AI味</span>
+            </div>
+          </div>
+
+          <!-- Design Contrast Bubble -->
+          <div class="p-4 rounded-xl" style="background: var(--p-card); border: 1px solid var(--p-border);">
+            <div class="font-mono-tech text-[10.5px] mb-3" style="color: var(--p-gold);">✦ 设计理念对比：当用户问“明知代价巨大，为何还要离开？”</div>
+            <div class="grid grid-cols-2 gap-3.5 text-[11px] leading-relaxed">
+              <div class="p-3 rounded-lg" style="background: var(--p-sub); border: 1px solid var(--p-border);">
+                <div class="font-mono-tech text-[10px] mb-1.5" style="color: var(--p-bad-txt);">✕ 通用百科式回答</div>
+                <div style="color: var(--p-muted);">“安娜离开卡列宁体现了她对封建包办婚姻的反抗。在19世纪俄国社会背景下，这一决定注定导致她被上流社会孤立，最终酿成悲剧。”</div>
+              </div>
+              <div class="p-3 rounded-lg" style="background: var(--p-sub); border: 1px solid var(--p-gold);">
+                <div class="font-mono-tech text-[10px] mb-1.5" style="color: var(--p-good-txt);">✓ 安娜本人对话口吻</div>
+                <div style="color: var(--p-body);">“你以为我没算过代价吗？可每天面对卡列宁那双冷冰冰、永远滴水不漏的眼睛，我感觉自己正在一点点石化。哪怕前头是火，我也宁愿烧一次。”</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="pt-2.5 flex items-center justify-between text-[10px] font-mono-tech" style="border-top: 1px solid var(--p-border); color: var(--p-muted);">
+          <span>annakareninaof17.pages.dev</span>
+          <a href="#pdf-p3-half" style="color: var(--p-gold); text-decoration: none;">继续阅读 P3：伴月速览 →</a>
+        </footer>
+      </div>
+
+      <!-- PAGE 3: COMPANION MOONS (HALF MOON & CRESCENT) -->
+      <div id="pdf-p3" class="a4-page">
+        <div>
+          <div class="flex items-center justify-between pb-3 mb-4" style="border-bottom: 1px solid var(--p-border);">
+            <span class="font-mono-tech text-[10px] tracking-[0.16em] uppercase" style="color: var(--p-gold);">
+              PAGE 03 / 03 · 🌗 HALF MOON & 🌒 CRESCENT
+            </span>
+            <a href="#pdf-p1" class="font-mono-tech text-[10.5px] px-3 py-1 rounded-full"
+               style="background: var(--p-card); color: var(--p-gold); border: 1px solid var(--p-border); text-decoration: none;">
+              ↩ 返回第 1 页月相总览
+            </a>
+          </div>
+
+          <!-- Half Moon Section -->
+          <div id="pdf-p3-half" class="p-4 rounded-xl mb-4" style="background: var(--p-card); border: 1px solid var(--p-border);">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <div class="font-mono-tech text-[9.5px] uppercase" style="color: var(--p-gold);">🌗 HALF MOON · 理性刻度</div>
+                <h3 class="font-serif-editorial text-lg font-semibold">汉语重叠词情感评测台</h3>
+              </div>
+              <a href="https://dieci-sentiment-demo.streamlit.app/" target="_blank" class="font-mono-tech text-[10px] px-3 py-1 rounded-full"
+                 style="background: var(--p-sub); color: var(--p-blue); border: 1px solid var(--p-border); text-decoration: none;">
+                Streamlit 展台 ↗
+              </a>
+            </div>
+            <p class="text-[11px] leading-[1.65] mb-3" style="color: var(--p-body);">
+              Python/Excel 清洗 <strong>14,987 条</strong>社媒语料，盲审沉淀 <strong>1,486 条金标准（Exact Match 97.11%）</strong>，对 43 条人机分歧做双层审计并用 Streamlit 直观呈现——大模型极易被重叠词表面词义欺骗，漏判玩梗与自嘲反讽：
+            </p>
+
+            <!-- Compact Case A / B / C Table -->
+            <div class="rounded-lg overflow-hidden text-[10px]" style="border: 1px solid var(--p-border);">
+              <table class="w-full text-left border-collapse">
+                <thead style="background: var(--p-sub); color: var(--p-gold);">
+                  <tr>
+                    <th class="p-2 font-mono-tech">错例</th>
+                    <th class="p-2">真实原句（目标叠词高亮）</th>
+                    <th class="p-2 font-mono-tech text-center">模型 vs 金标</th>
+                    <th class="p-2">归因诊断</th>
+                  </tr>
+                </thead>
+                <tbody style="color: var(--p-body);">
+                  <tr style="border-top: 1px solid var(--p-border);">
+                    <td class="p-2 font-mono-tech font-semibold">Case A</td>
+                    <td class="p-2">「<span style="background:var(--p-hi-bg);color:var(--p-hi-txt);padding:0 3px;">冷冰冰</span>的粉色人民币变成了暖乎乎的粉色美乐蒂，好萌吧。」</td>
+                    <td class="p-2 font-mono-tech text-center whitespace-nowrap"><span style="color:var(--p-bad-txt);">2</span> → <span style="color:var(--p-good-txt);">4</span></td>
+                    <td class="p-2">玩梗反语，语用极性与词面相反</td>
+                  </tr>
+                  <tr style="border-top: 1px solid var(--p-border);">
+                    <td class="p-2 font-mono-tech font-semibold">Case B</td>
+                    <td class="p-2">「说是<span style="background:var(--p-hi-bg);color:var(--p-hi-txt);padding:0 3px;">普普通通</span>的一天，评论区全是反话夸爆。」</td>
+                    <td class="p-2 font-mono-tech text-center whitespace-nowrap"><span style="color:var(--p-bad-txt);">3</span> → <span style="color:var(--p-good-txt);">4</span></td>
+                    <td class="p-2">显式反话框，社区语境抬升为正向</td>
+                  </tr>
+                  <tr style="border-top: 1px solid var(--p-border);">
+                    <td class="p-2 font-mono-tech font-semibold">Case C</td>
+                    <td class="p-2">「倒贴 <span style="background:var(--p-hi-bg);color:var(--p-hi-txt);padding:0 3px;">高高兴兴</span>送自己沉入斩杀线」</td>
+                    <td class="p-2 font-mono-tech text-center whitespace-nowrap"><span style="color:var(--p-bad-txt);">4</span> → <span style="color:var(--p-good-txt);">2</span></td>
+                    <td class="p-2">褒词反用包着自嘲叙事，漏判反转</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Crescent Moon Section -->
+          <div id="pdf-p3-crescent" class="p-4 rounded-xl" style="background: var(--p-card); border: 1px solid var(--p-border);">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <div class="font-mono-tech text-[9.5px] uppercase" style="color: var(--p-gold);">🌒 CRESCENT · 范式探索</div>
+                <h3 class="font-serif-editorial text-lg font-semibold">AI 互动阅读生成工具</h3>
+              </div>
+              <a href="https://2711editor.pages.dev/" target="_blank" class="font-mono-tech text-[10px] px-3 py-1 rounded-full"
+                 style="background: var(--p-sub); color: var(--p-blue); border: 1px solid var(--p-border); text-decoration: none;">
+                在线 Demo ↗
+              </a>
+            </div>
+            <p class="text-[11px] leading-[1.65] mb-3" style="color: var(--p-body);">
+              <strong>☀️ 亮面愿景：</strong>希望每个人都能把自己心里珍视的文字作品，以另一种形态重新体验一遍——尤其是在那些遗憾、后悔的瞬间，试着改写一次选择，看看结局会不会不一样。
+            </p>
+
+            <!-- Two-Stage Compression Pipeline Diagram -->
+            <div class="p-3.5 rounded-lg" style="background: var(--p-sub); border: 1px solid var(--p-border);">
+              <div class="font-mono-tech text-[10px] font-semibold mb-2.5" style="color: var(--p-gold);">
+                🌑 暗面破局：解决“生成耗时过长”的两段式信息压缩工作流
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-[10.5px]">
+                <div class="p-2.5 rounded-lg" style="background: var(--p-bad-bg); border: 1px solid var(--p-border);">
+                  <div class="font-mono-tech font-semibold mb-1" style="color: var(--p-bad-txt);">✕ 旧链路：长文本直出</div>
+                  <div style="color: var(--p-muted);">直接喂入长篇原文单步生成 → 响应缓慢卡顿，真实用户等不及中途跳出。</div>
+                </div>
+                <div class="p-2.5 rounded-lg" style="background: var(--p-good-bg); border: 1px solid var(--p-border);">
+                  <div class="font-mono-tech font-semibold mb-1" style="color: var(--p-good-txt);">✓ 新链路：先压缩 · 再展开</div>
+                  <div style="color: var(--p-body);"><strong>Step 1</strong> 全篇高密度信息压缩 → <strong>Step 2</strong> 骨架驱动生成情节、分支、场景、对话与结局（显著提速且质感可控）。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="pt-2.5 flex items-center justify-between text-[10px] font-mono-tech" style="border-top: 1px solid var(--p-border); color: var(--p-muted);">
+          <span>袁艺琪 · 观月手记完</span>
+          <a href="#pdf-p1" style="color: var(--p-gold); text-decoration: none;">↩ 返回第 1 页月相总览</a>
+        </footer>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       JAVASCRIPT: DATA, MICRO-INTERACTIONS, KEYBOARD SHORTCUTS, QR & STARFIELD
+       ======================================================================== -->
+  <script>
+    // ------------------------------------------------------------------------
+    // 1. PORTFOLIO DATA
+    // ------------------------------------------------------------------------
+    const MOONS = [
+      {
+        id: 'anna',
+        coord: 'RA 01 · FULL MOON',
+        phaseZh: '满月 · 核心代表作',
+        title: '《安娜·卡列尼娜》AI 文学导读',
+        url: 'https://annakareninaof17.pages.dev/',
+        tagline: '比起百科全书式的回答，我更想直接问问人物他们自己。',
+        badges: ['RAG 导读 + 7角色对话', '20+ 轮调优', '防剧透与去AI味'],
+        brightStory: '读《安娜》时，常被人物极端而矛盾的心理绊住。微信读书的「问 AI」能给出四平八稳的百科解答，但我更想直接问问安娜与列文他们自己——“那一刻，你到底为什么这么选？”',
+        brightTip: '直奔「7角色对话」模块。不靠居高临下的导读腔，而是坐下来和角色真实交谈；同时投入大量精力打磨前端视觉与氛围，因为文学的沉浸感离不开审美。',
+        darkStory: '一边与工程落地死磕——反复排查 API 接入报错与接口稳定性，精修前端交互细节；一边与“AI 味”死磕——大模型天生爱端着架子说云里雾里的套话，历经 20+ 轮 Prompt 与策略调优、结合 RAG 导读与防剧透边界，把回复一点点拉回贴近人物性格的日常口吻。',
+        samples: [
+          {
+            q: '你后悔赴那场舞会吗？',
+            ai: '从文学批评角度看，莫斯科舞会是安娜命运转折的关键节点。她的出席直接引发了与沃伦斯基的情感纠葛，标志着她与传统道德秩序决裂的开始。',
+            char: '后悔？那晚大厅里的烛火太亮了，亮得让我第一次看清，过去那些年我不过是在演一尊体面的雕像。如果重来一次……大概还是会走进去吧。'
+          },
+          {
+            q: '明知代价巨大，为何还要离开？',
+            ai: '安娜离开卡列宁体现了她对19世纪俄国贵族虚伪婚姻的反抗。尽管这一选择注定招致上流社会的孤立，但展现了她追求真爱的勇气。',
+            char: '你以为我没算过代价吗？可每天面对卡列宁那双冷冰冰、永远滴水不漏的眼睛，我感觉自己正在一点点石化。哪怕前头是火，我也宁愿先活过这一刻。'
+          }
+        ]
+      },
+      {
+        id: 'dieci',
+        coord: 'RA 02 · HALF MOON',
+        phaseZh: '弦月 · 理性刻度',
+        title: '汉语重叠词情感评测台',
+        url: 'https://dieci-sentiment-demo.streamlit.app/',
+        tagline: '用 14,987 条社媒语料与金标准，丈量模型读不懂的中文潜台词。',
+        badges: ['14,987 条语料', '1,486 条金标准', 'Exact Match 97.11%', 'Streamlit 展台'],
+        brightStory: '用 Python/Excel 清洗 14,987 条社媒语料，经隔期盲审沉淀 1,486 条金标准（Exact Match 97.11%）并对 43 条人机分歧做双层审计后，不甘心让结论沉睡在冰冷表格里，用 Streamlit 搭建交互展示台，让指标切片与典型错例一目了然。',
+        darkStory: '人类语言里藏着太多微妙语境与反话。模型极易被重叠词的表面褒贬词义骗过去，漏掉背后的玩梗、自嘲与语用反转。',
+        cases: [
+          {
+            id: 'A',
+            label: 'Case A · 玩梗反语',
+            code: 'disc_01 · irony_playful',
+            before: '',
+            word: '冷冰冰',
+            after: '的粉色人民币一下子变成了暖乎乎的粉色美乐蒂，好萌吧。',
+            model: 2,
+            gold: 4,
+            delta: '+2 极性反转',
+            diag: '字面「冷」被玩梗转为粉系可爱夸赞，语用极性与词面相反。'
+          },
+          {
+            id: 'B',
+            label: 'Case B · 显式反话',
+            code: 'disc_03 · irony',
+            before: '说是',
+            word: '普普通通',
+            after: '的一天，评论区全是反话夸爆。',
+            model: 3,
+            gold: 4,
+            delta: '+1 语境抬升',
+            diag: '句内显式点明「反话夸」，中性字面被社区语境抬升为正向。'
+          },
+          {
+            id: 'C',
+            label: 'Case C · 褒词反用',
+            code: 'audit_0545 · over_rate',
+            before: '倒贴 ',
+            word: '高高兴兴',
+            after: '送自己沉入斩杀线',
+            model: 4,
+            gold: 2,
+            delta: '-2 过评误判',
+            diag: '褒词反用包着自嘲叙事，模型顺着字面褒义误判，漏掉语用反转。'
+          }
+        ]
+      },
+      {
+        id: 'interactive',
+        coord: 'RA 03 · CRESCENT',
+        phaseZh: '新月 · 范式探索',
+        title: 'AI 互动阅读生成工具',
+        url: 'https://2711editor.pages.dev/',
+        tagline: '在遗憾与后悔的瞬间改写选择，看看结局会不会不一样。',
+        badges: ['长文本→交互故事页', '两段式压缩提速', '1周真实跟测'],
+        brightStory: '希望每个人都能把自己心里珍视的文字作品，以另一种形态重新体验一遍——尤其是在那些遗憾、后悔的瞬间，试着改写一次选择，看看结局会不会不一样。',
+        darkStory: '公开 Demo 跟测 1 周时，最致命的体验断点是<strong>生成耗时过长</strong>，站在真实用户视角根本等不及。为在“响应速度”与“叙事质量”间破局，改为两段式工作流：<strong>先对全篇作品做高密度信息压缩，再基于压缩骨架生成情节、分支、场景、对话与结局</strong>，显著提速同时守住故事质感。'
+      }
+    ];
+
+    // ------------------------------------------------------------------------
+    // 2. APPLICATION STATE
+    // ------------------------------------------------------------------------
+    let activeMoonIdx = 0;
+    let activeSide = 'bright'; // 'bright' | 'dark'
+    let annaQIdx = 0;
+    let annaVoice = 'char'; // 'ai' | 'char'
+    let annaTimer = null;
+    let dieciCaseId = 'A';
+    let pipeTimers = [];
+
+    // ------------------------------------------------------------------------
+    // 3. SCULPTED SVG MOONS
+    // ------------------------------------------------------------------------
+    function getMoonSVG(id) {
+      const reticle = `
+        <g class="reticle-ring">
+          <circle cx="36" cy="36" r="33" stroke="rgba(229,198,135,0.52)" stroke-width="0.8" stroke-dasharray="2 4"/>
+          <line x1="36" y1="0.5" x2="36" y2="5" stroke="#e5c687" stroke-width="1"/>
+          <line x1="36" y1="67" x2="36" y2="71.5" stroke="#e5c687" stroke-width="1"/>
+          <line x1="0.5" y1="36" x2="5" y2="36" stroke="#e5c687" stroke-width="1"/>
+          <line x1="67" y1="36" x2="71.5" y2="36" stroke="#e5c687" stroke-width="1"/>
+        </g>`;
+
+      if (id === 'anna') {
+        return `
+          <svg width="56" height="56" viewBox="0 0 72 72" fill="none">
+            <defs>
+              <radialGradient id="mFull" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fffdf8"/>
+                <stop offset="50%" stop-color="#f2dfba"/>
+                <stop offset="88%" stop-color="#c9a265"/>
+                <stop offset="100%" stop-color="#8b6b3b"/>
+              </radialGradient>
+            </defs>
+            ${reticle}
+            <circle cx="36" cy="36" r="23" fill="url(#mFull)"/>
+            <ellipse cx="28" cy="27" rx="5" ry="3.6" fill="rgba(110,80,40,0.16)" transform="rotate(-18 28 27)"/>
+            <circle cx="44" cy="31" r="5.5" fill="rgba(110,80,40,0.14)"/>
+            <circle cx="32" cy="45" r="3.8" fill="rgba(110,80,40,0.15)"/>
+          </svg>`;
+      }
+      if (id === 'dieci') {
+        return `
+          <svg width="56" height="56" viewBox="0 0 72 72" fill="none">
+            <defs>
+              <radialGradient id="mHalf" cx="28%" cy="32%" r="72%">
+                <stop offset="0%" stop-color="#fffdf6"/>
+                <stop offset="60%" stop-color="#e5c687"/>
+                <stop offset="100%" stop-color="#a68249"/>
+              </radialGradient>
+            </defs>
+            ${reticle}
+            <circle cx="36" cy="36" r="23" fill="#0c152b" stroke="rgba(124,167,255,0.3)" stroke-width="0.9"/>
+            <path d="M36 13 A23 23 0 0 0 36 59 Z" fill="url(#mHalf)"/>
+            <circle cx="26" cy="29" r="3.4" fill="rgba(110,80,40,0.18)"/>
+          </svg>`;
+      }
+      return `
+        <svg width="56" height="56" viewBox="0 0 72 72" fill="none">
+          <defs>
+            <linearGradient id="mCres" x1="36" y1="13" x2="58" y2="59" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fffdf6"/>
+              <stop offset="55%" stop-color="#e5c687"/>
+              <stop offset="100%" stop-color="#b0894d"/>
+            </linearGradient>
+          </defs>
+          ${reticle}
+          <circle cx="36" cy="36" r="23" fill="#0c152b" stroke="rgba(124,167,255,0.28)" stroke-width="0.9"/>
+          <path d="M36 13 A23 23 0 0 1 36 59 A14.5 23 0 0 0 36 13 Z" fill="url(#mCres)"/>
+        </svg>`;
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. RENDER LEFT SELECTOR & RIGHT OBSERVATION DECK
+    // ------------------------------------------------------------------------
+    function renderSelector() {
+      const m = MOONS[activeMoonIdx];
+      document.getElementById('orbit-coord-readout').textContent = m.coord;
+      document.getElementById('orbit-progress-bar').style.width = `${((activeMoonIdx + 1) / MOONS.length) * 100}%`;
+
+      document.getElementById('moon-selector-list').innerHTML = MOONS.map((item, idx) => `
+        <button class="moon-node ${idx === activeMoonIdx ? 'active' : ''}" onclick="selectMoon(${idx})">
+          <div class="moon-orb" style="animation-delay: ${idx * 0.7}s;">${getMoonSVG(item.id)}</div>
+          <div class="min-w-0 flex-1">
+            <div class="font-mono-tech text-[10px] uppercase tracking-wider mb-0.5" style="color: var(--accent-gold);">
+              ${item.phaseZh}
+            </div>
+            <div class="font-serif-editorial text-[15.5px] font-semibold truncate mb-0.5" style="color: var(--text-ivory);">
+              ${item.title}
+            </div>
+            <div class="text-xs line-clamp-1" style="color: var(--text-slate);">
+              ${item.tagline}
+            </div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function triggerEclipseSweep() {
+      const el = document.getElementById('eclipse-sweep');
+      el.classList.remove('animating');
+      void el.offsetWidth;
+      el.classList.add('animating');
+    }
+
+    function clearAsyncWidgets() {
+      if (annaTimer) { clearInterval(annaTimer); annaTimer = null; }
+      pipeTimers.forEach(t => clearTimeout(t));
+      pipeTimers = [];
+    }
+
+    function renderDeck() {
+      clearAsyncWidgets();
+      const m = MOONS[activeMoonIdx];
+      const container = document.getElementById('obs-deck-content');
+      let bodyHTML = '';
+
+      if (m.id === 'anna') {
+        if (activeSide === 'bright') {
+          bodyHTML = `
+            <div class="space-y-4">
+              <div class="stagger-in stagger-1 p-4 rounded-xl" style="background: var(--glass-elevated); border: 1px solid var(--border-subtle);">
+                <div class="font-mono-tech text-[11px] uppercase tracking-wider mb-1.5" style="color: var(--accent-gold);">✦ 起心动念</div>
+                <p class="text-sm leading-[1.82]" style="color: var(--text-body);">${m.brightStory}</p>
+              </div>
+
+              <div class="stagger-in stagger-2 p-4 rounded-xl" style="background: var(--glass-elevated); border: 1px solid var(--border-subtle);">
+                <div class="font-mono-tech text-[11px] uppercase tracking-wider mb-1.5" style="color: var(--accent-gold);">✦ 30秒推荐体验</div>
+                <p class="text-sm leading-[1.82]" style="color: var(--text-body);">${m.brightTip}</p>
+              </div>
+
+              <!-- Embedded Micro-Interaction: Typewriter Contrast -->
+              <div class="stagger-in stagger-3 p-4 rounded-xl space-y-3" style="background: rgba(4,7,18,0.62); border: 1px solid var(--accent-gold-border);">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-mono-tech text-[11px]" style="color: var(--accent-gold);">✦ 体验对比：百科 AI 腔 vs. 角色口吻</span>
+                  <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded" style="background: rgba(124,167,255,0.12); color: var(--accent-blue);">设计理念演示</span>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap gap-1.5">
+                    ${m.samples.map((s, i) => `
+                      <button class="mini-pill ${i === annaQIdx ? 'active' : ''}" onclick="setAnnaSample(${i})">“${s.q}”</button>
+                    `).join('')}
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button class="mini-pill ${annaVoice === 'ai' ? 'active' : ''}" onclick="setAnnaVoice('ai')">通用百科式回答</button>
+                    <button class="mini-pill ${annaVoice === 'char' ? 'active' : ''}" onclick="setAnnaVoice('char')">安娜本人对话口吻</button>
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-lg min-h-[78px] font-serif-editorial text-sm leading-[1.75]"
+                     style="background: rgba(16,28,58,0.55); border-left: 2px solid ${annaVoice === 'char' ? 'var(--accent-gold)' : 'var(--text-slate)'}; color: var(--text-ivory);">
+                  <span id="anna-typewriter"></span><span class="animate-pulse" style="color: var(--accent-gold);">▍</span>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          bodyHTML = `
+            <div class="space-y-4">
+              <div class="stagger-in stagger-1 p-5 rounded-xl" style="background: var(--glass-elevated); border: 1px solid var(--border-subtle);">
+                <div class="font-mono-tech text-[11px] uppercase tracking-wider mb-2" style="color: var(--accent-blue);">◆ 真实踩坑与死磕</div>
+                <p class="text-sm sm:text-[14.5px] leading-[1.88]" style="color: var(--text-body);">${m.darkStory}</p>
+              </div>
+              <div class="stagger-in stagger-2 flex flex-wrap gap-2">
+                ${m.badges.map(b => `
+                  <span class="px-3 py-1.5 rounded-lg font-mono-tech text-xs"
+                        style="background: var(--accent-gold-soft); color: var(--accent-gold); border: 1px solid var(--accent-gold-border);">
+                    ✦ ${b}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+      } else if (m.id === 'dieci') {
+        if (activeSide === 'bright') {
+          bodyHTML = `
+            <div class="space-y-4">
+              <div class="stagger-in stagger-1 p-5 rounded-xl" style="background: var(--glass-elevated); border: 1px solid var(--border-subtle);">
+                <div class="font-mono-tech text-[11px] uppercase tracking-wider mb-2" style="color: var(--accent-gold);">✦ 从冰冷表格到交互展台</div>
+                <p class="text-sm sm:text-[14.5px] leading-[1.88]" style="color: var(--text-body);">${m.brightStory}</p>
+              </div>
+              <div class="stagger-in stagger-2 grid grid-cols-3 gap-3">
+                <div class="p-3.5 rounded-xl text-center" style="background: rgba(4,7,18,0.55); border: 1px solid var(--border-subtle);">
+                  <div class="font-mono-tech text-lg font-semibold" style="color: var(--accent-gold);">14,987</div>
+                  <div class="text-[11px] mt-0.5" style="color: var(--text-slate);">清洗社媒语料</div>
+                </div>
+                <div class="p-3.5 rounded-xl text-center" style="background: rgba(4,7,18,0.55); border: 1px solid var(--border-subtle);">
+                  <div class="font-mono-tech text-lg font-semibold" style="color: var(--accent-gold);">1,486</div>
+                  <div class="text-[11px] mt-0.5" style="color: var(--text-slate);">盲审金标准</div>
+                </div>
+                <div class="p-3.5 rounded-xl text-center" style="background: rgba(4,7,18,0.55); border: 1px solid var(--border-subtle);">
+                  <div class="font-mono-tech text-lg font-semibold" style="color: #6ee7b7;">97.11%</div>
+                  <div class="text-[11px] mt-0.5" style="color: var(--text-slate);">Exact Match</div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          const c = m.cases.find(x => x.id === dieciCaseId) || m.cases[0];
+          bodyHTML = `
+            <div class="space-y-4">
+              <div class="stagger-in stagger-1 p-4 rounded-xl text-sm leading-[1.8]" style="background: var(--glass-elevated); border: 1px solid var(--border-subtle); color: var(--text-body);">
+                <span class="font-mono-tech text-[11px] uppercase tracking-wider block mb-1" style="color: var(--accent-blue);">◆ 机器读不懂的潜台词</span>
+                ${m.darkStory}
+              </div>
+
+              <!-- Embedded Micro-Interaction: Pragmatic Irony Lab -->
+              <div class="stagger-in stagger-2 p-4 rounded-xl space-y-3.5" style="background: rgba(4,7,18,0.65); border: 1px solid var(--accent-gold-border);">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-mono-tech text-[11px]" style="color: var(--accent-gold);">✦ 语用反转实验室 · 真实错例切片</span>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${m.cases.map(item => `
+                      <button class="mini-pill ${item.id === c.id ? 'active' : ''}" onclick="setDieciCase('${item.id}')">${item.label}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-lg font-serif-editorial text-base leading-relaxed"
+                     style="background: rgba(16,28,58,0.55); border: 1px dashed rgba(229,198,135,0.32); color: var(--text-ivory);">
+                  “${c.before}<span class="word-mark">${c.word}</span>${c.after}”
+                </div>
+
+                <!-- Animated Horizontal Score Bars (1 to 5) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="p-3 rounded-lg" style="background: rgba(239,68,68,0.09); border: 1px solid rgba(239,68,68,0.24);">
+                    <div class="flex justify-between font-mono-tech text-xs mb-1.5" style="color: #fca5a5;">
+                      <span>离线模型分</span><span>${c.model} / 5</span>
+                    </div>
+                    <div class="h-2 rounded-full overflow-hidden" style="background: rgba(255,255,255,0.08);">
+                      <div id="bar-model" class="h-full rounded-full score-bar-fill" style="width: 0%; background: #f87171;"></div>
+                    </div>
+                  </div>
+                  <div class="p-3 rounded-lg" style="background: rgba(16,185,129,0.09); border: 1px solid rgba(16,185,129,0.24);">
+                    <div class="flex justify-between font-mono-tech text-xs mb-1.5" style="color: #6ee7b7;">
+                      <span>Majority-Vote 金标</span><span>${c.gold} / 5</span>
+                    </div>
+                    <div class="h-2 rounded-full overflow-hidden" style="background: rgba(255,255,255,0.08);">
+                      <div id="bar-gold" class="h-full rounded-full score-bar-fill" style="width: 0%; background: #34d399;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs sm:text-sm" style="border-top: 1px solid var(--border-subtle); color: var(--text-body);">
+                  <div><strong style="color: var(--text-ivory);">诊断：</strong>${c.diag}</div>
+                  <span class="font-mono-tech text-[11px] px-2 py-0.5 rounded shrink-0" style="background: var(--accent-gold-soft); color: var(--accent-gold);">${c.delta} · ${c.code}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      } else {
+        if (activeSide === 'bright') {
+          bodyHTML = `
+            <div class="space-y-4">
+              <div class="stagger-in stagger-1 p-5 rounded-xl" style="background: var(--glass-elevated); border: 1px solid var(--border-subtle);">
+                <div class="font-mono-tech text-[11px] uppercase tracking-wider mb-2" style="color: var(--accent-gold);">✦ 产品愿景</div>
+                <p class="text-sm sm:text-[14.5px] leading-[1.88]" style="color: var(--text-body);">${m.brightStory}</p>
+              </div>
+            </div>
+          `;
+        } else {
+          bodyHTML = `
+            <div class="space-y-4">
+              <div class="stagger-in stagger-1 p-4 rounded-xl text-sm leading-[1.82]" style="background: var(--glass-elevated); border: 1px solid var(--border-subtle); color: var(--text-body);">
+                <span class="font-mono-tech text-[11px] uppercase tracking-wider block mb-1.5" style="color: var(--accent-blue);">◆ 速度与质量的取舍</span>
+                ${m.darkStory}
+              </div>
+
+              <!-- Embedded Micro-Interaction: Pipeline Speed Race -->
+              <div class="stagger-in stagger-2 p-4 rounded-xl space-y-3.5" style="background: rgba(4,7,18,0.65); border: 1px solid var(--accent-gold-border);">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-mono-tech text-[11px]" style="color: var(--accent-gold);">✦ 两段式压缩提速演示</span>
+                  <button onclick="runPipelineDemo()" class="mini-pill active font-mono-tech">▶ 运行链路提速对比</button>
+                </div>
+
+                <!-- Old Pipeline -->
+                <div class="space-y-1.5">
+                  <div class="flex justify-between text-xs">
+                    <span style="color: #fca5a5;">旧链路：长文本直出（缓慢卡顿、高跳出风险）</span>
+                    <span id="pipe-old-status" class="font-mono-tech text-[11px]" style="color: var(--text-slate);">待运行</span>
+                  </div>
+                  <div class="h-2 rounded-full overflow-hidden" style="background: rgba(255,255,255,0.08);">
+                    <div id="pipe-old-bar" class="h-full rounded-full" style="width: 0%; background: #f87171; transition: width 3.2s linear;"></div>
+                  </div>
+                </div>
+
+                <!-- New Pipeline -->
+                <div class="space-y-2">
+                  <div class="flex justify-between text-xs">
+                    <span style="color: #6ee7b7;">新链路：全篇信息压缩 → 骨架驱动生成（提速落地、质感可控）</span>
+                    <span id="pipe-new-status" class="font-mono-tech text-[11px]" style="color: var(--text-slate);">待运行</span>
+                  </div>
+                  <div class="h-2 rounded-full overflow-hidden" style="background: rgba(255,255,255,0.08);">
+                    <div id="pipe-new-bar" class="h-full rounded-full" style="width: 0%; background: linear-gradient(90deg, #7ca7ff, #34d399); transition: width 1.15s cubic-bezier(0.22,1,0.36,1);"></div>
+                  </div>
+                  <div class="grid grid-cols-4 gap-1.5 pt-1 text-center font-mono-tech text-[10.5px]">
+                    <div id="pstep-1" class="pipe-step py-1.5 rounded-lg">1. 全篇压缩</div>
+                    <div id="pstep-2" class="pipe-step py-1.5 rounded-lg">2. 情节骨架</div>
+                    <div id="pstep-3" class="pipe-step py-1.5 rounded-lg">3. 分支对话</div>
+                    <div id="pstep-4" class="pipe-step py-1.5 rounded-lg">4. 结局落地</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      container.innerHTML = `
+        <div>
+          <!-- Top Header -->
+          <div class="flex flex-wrap items-start justify-between gap-4 pb-4 mb-5" style="border-bottom: 1px solid var(--border-subtle);">
+            <div class="min-w-0 flex-1">
+              <div class="font-mono-tech text-[11px] uppercase tracking-wider mb-1" style="color: var(--accent-gold);">
+                ${m.coord} · ${m.phaseZh}
+              </div>
+              <h2 class="font-serif-editorial text-xl sm:text-2xl font-semibold mb-1" style="color: var(--text-ivory);">
+                ${m.title}
+              </h2>
+              <p class="text-xs sm:text-sm" style="color: var(--text-slate);">${m.tagline}</p>
+            </div>
+            <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="gold-cta shrink-0">
+              <span>直达在线 Demo</span><span>↗</span>
+            </a>
+          </div>
+
+          <!-- Bright / Dark Pill Toggle -->
+          <div class="mb-5">
+            <div class="seg-track" data-side="${activeSide}">
+              <div class="seg-slider"></div>
+              <button class="seg-btn ${activeSide === 'bright' ? 'active' : ''}" onclick="setSide('bright')">
+                <span>☀️</span><span>月之亮面（体验与作品）</span>
+              </button>
+              <button class="seg-btn ${activeSide === 'dark' ? 'active' : ''}" onclick="setSide('dark')">
+                <span>🌑</span><span>月之暗面（痛点与思考）</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Body -->
+          ${bodyHTML}
+        </div>
+
+        <!-- Bottom Badges -->
+        <div class="mt-6 pt-3.5 flex flex-wrap items-center justify-between gap-2" style="border-top: 1px solid var(--border-subtle);">
+          <div class="flex flex-wrap gap-1.5">
+            ${m.badges.map(b => `
+              <span class="px-2.5 py-1 rounded-md font-mono-tech text-[11px]"
+                    style="background: var(--accent-blue-soft); color: var(--accent-blue); border: 1px solid rgba(124,167,255,0.2);">
+                ${b}
+              </span>
+            `).join('')}
+          </div>
+          <span class="font-mono-tech text-[10.5px]" style="color: var(--text-slate);">${m.url.replace('https://', '')}</span>
+        </div>
+      `;
+
+      // Post-render widget triggers
+      if (m.id === 'anna' && activeSide === 'bright') {
+        startAnnaTypewriter();
+      } else if (m.id === 'dieci' && activeSide === 'dark') {
+        const c = m.cases.find(x => x.id === dieciCaseId) || m.cases[0];
+        requestAnimationFrame(() => {
+          const bm = document.getElementById('bar-model');
+          const bg = document.getElementById('bar-gold');
+          if (bm) bm.style.width = `${(c.model / 5) * 100}%`;
+          if (bg) bg.style.width = `${(c.gold / 5) * 100}%`;
+        });
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. MICRO-INTERACTION CONTROLLERS
+    // ------------------------------------------------------------------------
+    function selectMoon(idx) {
+      activeMoonIdx = idx;
+      activeSide = 'bright';
+      triggerEclipseSweep();
+      renderSelector();
+      renderDeck();
+    }
+
+    function setSide(side) {
+      if (activeSide === side) return;
+      activeSide = side;
+      triggerEclipseSweep();
+      renderDeck();
+    }
+
+    function setAnnaSample(idx) {
+      annaQIdx = idx;
+      renderDeck();
+    }
+
+    function setAnnaVoice(voice) {
+      annaVoice = voice;
+      renderDeck();
+    }
+
+    function startAnnaTypewriter() {
+      const target = document.getElementById('anna-typewriter');
+      if (!target) return;
+      const text = MOONS[0].samples[annaQIdx][annaVoice];
+      target.textContent = '';
+      let i = 0;
+      annaTimer = setInterval(() => {
+        target.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length) {
+          clearInterval(annaTimer);
+          annaTimer = null;
+        }
+      }, 24);
+    }
+
+    function setDieciCase(id) {
+      dieciCaseId = id;
+      renderDeck();
+    }
+
+    function runPipelineDemo() {
+      pipeTimers.forEach(t => clearTimeout(t));
+      pipeTimers = [];
+      const oldBar = document.getElementById('pipe-old-bar');
+      const newBar = document.getElementById('pipe-new-bar');
+      const oldSt = document.getElementById('pipe-old-status');
+      const newSt = document.getElementById('pipe-new-status');
+      if (!oldBar || !newBar) return;
+
+      // Reset
+      oldBar.style.transition = 'none';
+      newBar.style.transition = 'none';
+      oldBar.style.width = '0%';
+      newBar.style.width = '0%';
+      [1, 2, 3, 4].forEach(n => document.getElementById(`pstep-${n}`)?.classList.remove('lit'));
+      oldSt.textContent = '长文本直出处理中...';
+      newSt.textContent = '阶段1：全篇压缩中...';
+
+      void oldBar.offsetWidth;
+      oldBar.style.transition = 'width 3.2s linear';
+      newBar.style.transition = 'width 1.15s cubic-bezier(0.22,1,0.36,1)';
+      oldBar.style.width = '100%';
+      newBar.style.width = '100%';
+
+      pipeTimers.push(setTimeout(() => document.getElementById('pstep-1')?.classList.add('lit'), 120));
+      pipeTimers.push(setTimeout(() => {
+        document.getElementById('pstep-2')?.classList.add('lit');
+        newSt.textContent = '阶段2：骨架展开中...';
+      }, 420));
+      pipeTimers.push(setTimeout(() => document.getElementById('pstep-3')?.classList.add('lit'), 760));
+      pipeTimers.push(setTimeout(() => {
+        document.getElementById('pstep-4')?.classList.add('lit');
+        newSt.textContent = '✓ 已完成（提速落地）';
+      }, 1150));
+      pipeTimers.push(setTimeout(() => {
+        oldSt.textContent = '耗时过长（用户已流失）';
+      }, 3200));
+    }
+
+    // ------------------------------------------------------------------------
+    // 6. VIEW, PDF STUDIO & LIVE QRCODE
+    // ------------------------------------------------------------------------
+    function switchMode(mode) {
+      document.getElementById('view-web').classList.toggle('hidden', mode !== 'web');
+      document.getElementById('view-pdf').classList.toggle('hidden', mode !== 'pdf');
+      document.getElementById('nav-web').classList.toggle('active', mode === 'web');
+      document.getElementById('nav-pdf').classList.toggle('active', mode === 'pdf');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setPdfLayout(layout) {
+      document.getElementById('pdf-mode-1').classList.toggle('hidden', layout !== '1page');
+      document.getElementById('pdf-mode-3').classList.toggle('hidden', layout !== '3page');
+      document.getElementById('btn-pdf-m1').classList.toggle('active', layout === '1page');
+      document.getElementById('btn-pdf-m3').classList.toggle('active', layout === '3page');
+    }
+
+    function setPdfTheme(theme) {
+      const view = document.getElementById('view-pdf');
+      view.classList.remove('pdf-theme-dark', 'pdf-theme-paper');
+      view.classList.add(theme === 'dark' ? 'pdf-theme-dark' : 'pdf-theme-paper');
+      document.getElementById('btn-pdf-dark').classList.toggle('active', theme === 'dark');
+      document.getElementById('btn-pdf-paper').classList.toggle('active', theme === 'paper');
+    }
+
+    function renderQRInto(elId, url) {
+      const box = document.getElementById(elId);
+      if (!box) return;
+      box.innerHTML = '';
+      if (!url) {
+        box.classList.add('empty');
+        box.innerHTML = '待填入网址<br/>自动生成<br/>二维码';
+        return;
+      }
+      box.classList.remove('empty');
+      try {
+        new QRCode(box, {
+          text: url,
+          width: 120,
+          height: 120,
+          colorDark: '#040712',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (e) {
+        box.classList.add('empty');
+        box.textContent = 'QR 加载中';
+      }
+    }
+
+    function updatePortalUrl(raw) {
+      const trimmed = raw.trim();
+      const href = trimmed ? (/^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed) : '';
+      document.querySelectorAll('.js-portal-link').forEach(a => {
+        if (href) {
+          a.href = href;
+          a.textContent = href.replace(/^https?:\/\//i, '') + ' ↗';
+        } else {
+          a.href = 'https://annakareninaof17.pages.dev/';
+          a.textContent = '[填入 GitHub Pages 链接]';
+        }
+      });
+      renderQRInto('qr-m1', href);
+      renderQRInto('qr-m3', href);
+    }
+
+    // Keyboard Shortcuts: ArrowLeft/ArrowRight switch moons, Space flips side
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (document.getElementById('view-web').classList.contains('hidden')) return;
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        selectMoon((activeMoonIdx + 1) % MOONS.length);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        selectMoon((activeMoonIdx - 1 + MOONS.length) % MOONS.length);
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        setSide(activeSide === 'bright' ? 'dark' : 'bright');
+      }
+    });
+
+    // ------------------------------------------------------------------------
+    // 7. INTERACTIVE CANVAS: PARALLAX STARFIELD + CONSTELLATION THREADS + METEORS
+    // ------------------------------------------------------------------------
+    const canvas = document.getElementById('cosmos-canvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    let meteor = null;
+    let lastMeteor = 0;
+    const mouse = { x: -999, y: -999, tx: 0, ty: 0, px: 0, py: 0 };
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(150, Math.floor((canvas.width * canvas.height) / 9500));
+      stars = Array.from({ length: count }, () => {
+        const depth = 0.2 + Math.random() * 0.8;
+        return {
+          bx: Math.random() * canvas.width,
+          by: Math.random() * canvas.height,
+          x: 0,
+          y: 0,
+          r: 0.4 + depth * 1.15,
+          depth,
+          alpha: 0.18 + depth * 0.55,
+          speed: 0.004 + Math.random() * 0.01,
+          phase: Math.random() * Math.PI * 2,
+          tint: Math.random() > 0.72 ? 'gold' : (Math.random() > 0.5 ? 'blue' : 'ivory')
+        };
+      });
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.tx = (e.clientX / window.innerWidth - 0.5) * 24;
+      mouse.ty = (e.clientY / window.innerHeight - 0.5) * 24;
+    });
+
+    window.addEventListener('mouseleave', () => {
+      mouse.x = -999;
+      mouse.y = -999;
+    });
+
+    function animateCosmos(now) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Smooth parallax easing
+      mouse.px += (mouse.tx - mouse.px) * 0.05;
+      mouse.py += (mouse.ty - mouse.py) * 0.05;
+
+      // Update & draw stars + gentle cursor constellation threads
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        s.phase += s.speed;
+        s.x = s.bx - mouse.px * s.depth;
+        s.y = s.by - mouse.py * s.depth;
+
+        const a = s.alpha * (0.55 + 0.45 * Math.sin(s.phase));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = s.tint === 'gold'
+          ? `rgba(229,198,135,${a.toFixed(3)})`
+          : s.tint === 'blue'
+            ? `rgba(124,167,255,${a.toFixed(3)})`
+            : `rgba(244,240,230,${a.toFixed(3)})`;
+        ctx.fill();
+
+        // Constellation thread to cursor within 115px
+        const dx = s.x - mouse.x;
+        const dy = s.y - mouse.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 115) {
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = `rgba(229,198,135,${((1 - dist / 115) * 0.22).toFixed(3)})`;
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
+      }
+
+      // Occasional graceful shooting star
+      if (!meteor && now - lastMeteor > 6000) {
+        meteor = {
+          x: canvas.width * (0.3 + Math.random() * 0.6),
+          y: canvas.height * (0.04 + Math.random() * 0.25),
+          vx: -(8 + Math.random() * 4),
+          vy: 3.4 + Math.random() * 2,
+          len: 85 + Math.random() * 40,
+          alpha: 0.92
+        };
+        lastMeteor = now;
+      }
+
+      if (meteor) {
+        const tx = meteor.x - meteor.vx * (meteor.len / 10);
+        const ty = meteor.y - meteor.vy * (meteor.len / 10);
+        const g = ctx.createLinearGradient(meteor.x, meteor.y, tx, ty);
+        g.addColorStop(0, `rgba(244,240,230,${meteor.alpha.toFixed(3)})`);
+        g.addColorStop(0.4, `rgba(229,198,135,${(meteor.alpha * 0.5).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(124,167,255,0)');
+        ctx.beginPath();
+        ctx.moveTo(meteor.x, meteor.y);
+        ctx.lineTo(tx, ty);
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        meteor.x += meteor.vx;
+        meteor.y += meteor.vy;
+        meteor.alpha -= 0.018;
+        if (meteor.alpha <= 0) meteor = null;
+      }
+
+      requestAnimationFrame(animateCosmos);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.onload = function () {
+      resizeCanvas();
+      renderSelector();
+      renderDeck();
+      requestAnimationFrame(animateCosmos);
+    };
+  </script>
+</body>
+</html>
